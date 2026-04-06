@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Banking Stack Visualizer</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI;
+}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:radial-gradient(circle at top,#0f2027,#203a43,#2c5364);
+color:white;
+}
+
+.container{
+width:420px;
+backdrop-filter:blur(18px);
+background:rgba(255,255,255,0.05);
+border:1px solid rgba(255,255,255,0.1);
+padding:30px;
+border-radius:18px;
+box-shadow:0 15px 40px rgba(0,0,0,0.5);
+}
+
+.title{
+font-size:22px;
+font-weight:600;
+text-align:center;
+margin-bottom:15px;
+}
+
+.balance{
+font-size:34px;
+text-align:center;
+margin-bottom:20px;
+color:#4fd1ff;
+font-weight:600;
+}
+
+.controls{
+display:flex;
+gap:8px;
+margin-bottom:12px;
+}
+
+select,input{
+flex:1;
+padding:10px;
+border:none;
+border-radius:8px;
+background:#111;
+color:white;
+}
+
+button{
+flex:1;
+padding:10px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-weight:600;
+transition:0.25s;
+}
+
+.push{
+background:linear-gradient(135deg,#00ffa3,#00c3ff);
+color:black;
+}
+
+.pop{
+background:linear-gradient(135deg,#ff416c,#ff4b2b);
+color:white;
+}
+
+button:hover{
+transform:translateY(-2px);
+box-shadow:0 6px 15px rgba(0,0,0,0.4);
+}
+
+.stack{
+margin-top:20px;
+height:200px;
+overflow:auto;
+display:flex;
+flex-direction:column;
+}
+
+.card{
+padding:10px;
+margin:6px 0;
+border-radius:8px;
+font-weight:500;
+animation:pushAnim .35s ease;
+}
+
+.deposit{
+background:linear-gradient(135deg,#00ffa3,#0088ff);
+}
+
+.withdraw{
+background:linear-gradient(135deg,#ff416c,#ff4b2b);
+}
+
+.stackTitle{
+text-align:center;
+font-size:13px;
+opacity:.7;
+margin-top:10px;
+}
+
+.info{
+display:flex;
+justify-content:space-between;
+margin-top:15px;
+font-size:13px;
+opacity:.8;
+}
+
+.operation{
+text-align:center;
+margin-top:12px;
+font-weight:600;
+color:#4fd1ff;
+}
+
+@keyframes pushAnim{
+from{
+transform:translateY(-20px);
+opacity:0;
+}
+to{
+transform:translateY(0);
+opacity:1;
+}
+}
+
+@keyframes popAnim{
+from{
+transform:translateX(0);
+opacity:1;
+}
+to{
+transform:translateX(80px);
+opacity:0;
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="title">🏦 Smart Bank Stack</div>
+
+<div class="balance">
+₹ <span id="balance">0</span>
+</div>
+
+<div class="controls">
+<select id="type">
+<option value="deposit">Deposit</option>
+<option value="withdraw">Withdraw</option>
+</select>
+
+<input type="number" id="amount" placeholder="Amount">
+</div>
+
+<div class="controls">
+<button class="push" onclick="pushTransaction()">Push</button>
+<button class="pop" onclick="popTransaction()">Undo</button>
+</div>
+
+<div class="stackTitle">STACK (Top → Bottom)</div>
+
+<div class="stack" id="stack"></div>
+
+<div class="info">
+<div>Size: <span id="size">0</span></div>
+<div>Time: O(1)</div>
+</div>
+
+<div class="operation" id="operation"></div>
+
+</div>
+
+<script>
+
+let balance = 0
+let stack = []
+
+function render(){
+
+document.getElementById("balance").innerText = balance
+document.getElementById("size").innerText = stack.length
+
+let view = document.getElementById("stack")
+view.innerHTML=""
+
+for(let i = stack.length-1; i>=0;i--){
+
+let t = stack[i]
+
+let card = document.createElement("div")
+card.classList.add("card")
+
+if(t.type==="deposit")
+card.classList.add("deposit")
+else
+card.classList.add("withdraw")
+
+card.innerText = t.type.toUpperCase()+" ₹"+t.amount
+
+view.appendChild(card)
+
+}
+
+}
+
+function showOp(text){
+
+let op=document.getElementById("operation")
+op.innerText=text
+
+setTimeout(()=>{
+op.innerText=""
+},1200)
+
+}
+
+function pushTransaction(){
+
+let type=document.getElementById("type").value
+let amount=parseInt(document.getElementById("amount").value)
+
+if(!amount || amount<=0){
+alert("Enter valid amount")
+return
+}
+
+if(type==="withdraw" && balance<amount){
+alert("Insufficient balance")
+return
+}
+
+if(type==="deposit")
+balance+=amount
+else
+balance-=amount
+
+stack.push({type,amount})
+
+showOp("PUSH")
+
+render()
+
+}
+
+function popTransaction(){
+
+if(stack.length===0){
+alert("Stack Underflow")
+return
+}
+
+let view=document.getElementById("stack")
+let first=view.firstChild
+
+if(first){
+
+first.style.animation="popAnim .3s forwards"
+
+setTimeout(()=>{
+
+let last=stack.pop()
+
+if(last.type==="deposit")
+balance-=last.amount
+else
+balance+=last.amount
+
+showOp("POP")
+
+render()
+
+},300)
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
